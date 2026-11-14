@@ -1613,9 +1613,26 @@ function showSection(section){
   document.getElementById("videoPlayerSection").style.display = (section==="player")?"block":"none";
 }
 
-// TABS
-document.getElementById('videosTab').onclick = ()=>{ document.getElementById('videosSection').style.display="block"; document.getElementById('peopleSection').style.display="none"; };
-document.getElementById('peopleTab').onclick = ()=>{ document.getElementById('videosSection').style.display="none"; document.getElementById('peopleSection').style.display="block"; };
+// TABS — show the default content as soon as a tab is opened.
+document.getElementById('videosTab').onclick = async () => {
+  document.getElementById('videosSection').style.display = "block";
+  document.getElementById('peopleSection').style.display = "none";
+
+  // With an empty search field, show the latest/default video list automatically.
+  if (!document.getElementById("searchInput").value.trim()) {
+    await loadVideos();
+  }
+};
+
+document.getElementById('peopleTab').onclick = async () => {
+  document.getElementById('videosSection').style.display = "none";
+  document.getElementById('peopleSection').style.display = "block";
+
+  // Populate the people page automatically; no blank search submission needed.
+  if (!document.getElementById("searchInput").value.trim()) {
+    await loadUsers();
+  }
+};
 
 // AUTH STATE
 onAuthStateChanged(auth, async user => {
@@ -2501,13 +2518,18 @@ document.getElementById("searchBtn").onclick = async () => {
 };
 
 
+// Restore the default videos and users automatically when the search is cleared.
+document.getElementById("searchInput").addEventListener("input", async (event) => {
+  if (!event.target.value.trim()) {
+    await Promise.all([loadVideos(), loadUsers()]);
+  }
+});
+
 // Allow pressing Enter to search
 document.getElementById("searchInput").addEventListener("keydown", (event) => {
-
   if (event.key === "Enter") {
     document.getElementById("searchBtn").click();
   }
-
 });
 
 document.getElementById("logoutBtn").onclick = async (e) => {
